@@ -1,20 +1,20 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Patch,
   Post,
-  Put,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
+import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
 import { VehiclesService } from './vehicles.service.js';
-import { VehicleCreateDTO } from './dto/vehicleCreate.dto.js';
-import { VehicleUpdateDTO } from './dto/vehicleUpdate.dto.js';
 
+@ApiTags('vehicles')
 @Controller('vehicles')
 export class VehiclesController {
-  constructor(private vehiclesService: VehiclesService) {}
+  constructor(private readonly vehiclesService: VehiclesService) {}
 
   @Get()
   getVehicles() {
@@ -27,18 +27,13 @@ export class VehiclesController {
   }
 
   @Post()
-  createVehicle(@Body() createDto: VehicleCreateDTO) {
+  createVehicle(@Body() createDto: CreateVehicleDto) {
     return this.vehiclesService.addItem(createDto);
   }
 
-  @Put(':id')
-  updateVehicle(@Param('id') id: string, @Body() updateDto: VehicleUpdateDTO) {
+  @Patch(':id')
+  updateVehicle(@Param('id') id: string, @Body() updateDto: UpdateVehicleDto) {
     return this.vehiclesService.updateItem(id, updateDto);
-  }
-
-  @Delete(':id')
-  deleteVehicle(@Param('id') id: string) {
-    return this.vehiclesService.deleteItem(id);
   }
 
   @Patch(':id/activate')
