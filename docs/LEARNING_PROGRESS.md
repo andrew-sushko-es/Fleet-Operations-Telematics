@@ -14,10 +14,11 @@ Learning style: implementation-first. Work in functional increments; explain con
 - [x] Learning approach agreed: build first; theory when needed
 - [x] NestJS application scaffold created in `apps/fleet-service`
 - [x] Initial `VehiclesModule` created
-- [x] In-memory Vehicles API implemented: list, get, create, update, activate/deactivate, and delete endpoint
+- [x] In-memory Vehicles API implemented with create, list, get, update, activate, and deactivate operations
 - [x] Global request validation configured with `ValidationPipe`
-- [x] Swagger bootstrap added
-- [ ] Resolve code-review findings in the Vehicles API
+- [x] Swagger configured for Fleet Operations API
+- [x] Vehicles API review findings addressed
+- [ ] Verify the updated application build and API manually
 - [ ] Persist vehicles in PostgreSQL
 - [ ] Run application and PostgreSQL through Docker Compose
 
@@ -25,35 +26,30 @@ Learning style: implementation-first. Work in functional increments; explain con
 
 ### Milestone 01 — Working Fleet Service
 
-**Goal:** Build a working Vehicles API, review its design, then replace temporary in-memory storage with PostgreSQL.
+The in-memory Vehicles API has been implemented and refactored:
+- Feature-based module structure.
+- Create and partial-update DTOs.
+- Global validation with `whitelist`, `forbidNonWhitelisted`, and `transform`.
+- Built-in HTTP exceptions for missing vehicles and duplicate registration numbers.
+- UUID-based identifiers.
+- Registration number trimming and uppercasing.
+- Activation/deactivation instead of hard deletion.
+- Swagger metadata and DTO schema properties.
+- Swagger package is a runtime dependency.
 
-Current implementation is on `main`. The functional API slice is present, but a review found a few issues to address before moving on:
-
-1. `deleteItem()` calls `filter()` but discards the returned array, so the delete endpoint does not delete anything. Decide whether to remove hard deletion in favor of deactivation (recommended for vehicles with operational history), or implement it correctly.
-2. `VehicleUpdateDTO` inherits all required fields from the create DTO and additionally requires `isActive`. Decide whether updates are full replacement (`PUT`) or partial updates (`PATCH`); do not expose activation state through the general update DTO if activation/deactivation has dedicated endpoints.
-3. `registrationNumber` is uppercased but not trimmed. Normalize whitespace and case without coercing non-string values into strings.
-4. Swagger still has the sample "Cats" title, description, and tag. Add vehicle-oriented metadata and DTO schema metadata.
-5. `@nestjs/swagger` is imported by runtime application code but is currently in `devDependencies`; move it to runtime `dependencies` so production installs can run the app.
-6. Replace the sequential ID derived from the last array item with an ID strategy that does not depend on array ordering or deletion (for example, `randomUUID()`).
-
-Naming cleanup worth doing in the same pass:
-- Use conventional PascalCase DTO class names such as `CreateVehicleDto` and `UpdateVehicleDto`.
-- Use kebab-case filenames such as `create-vehicle.dto.ts` and singular model filename `vehicle.model.ts`.
-- Mark injected service dependencies `readonly`.
-
-After the review findings are fixed, verify the API manually via Swagger/Postman/curl and then introduce PostgreSQL persistence.
+Next: update the lockfile locally, run the build, and manually verify the API. Then introduce PostgreSQL persistence and migrations.
 
 **Initial scope:** Do not add Cognito, AWS deployment, separate microservices, or automated tests yet. Introduce those when the project reaches the relevant requirement.
 
 ## Concepts learned
 
-- NestJS bootstrap: `NestFactory.create(AppModule)` creates the application and initializes its module/dependency graph; `app.listen()` starts the HTTP listener.
-- Dependency Injection: providers must be registered in a module context; TypeScript's static type checking does not guarantee that Nest can resolve a provider at runtime.
-- Controller / Service separation: controllers handle the HTTP boundary; services contain application logic and can be reused by other entry points.
-- Request validation: DTO classes + `class-validator` decorators + global `ValidationPipe`.
-- ValidationPipe options: `whitelist`, `forbidNonWhitelisted`, and `transform`.
-- HTTP error handling: built-in NestJS exceptions such as `NotFoundException` and `ConflictException` are converted into HTTP responses by the default exception layer.
-- Swagger bootstrap: `DocumentBuilder` and `SwaggerModule` expose API documentation; DTO schema metadata must be supplied for useful request schemas.
+- NestJS bootstrap and module initialization.
+- Dependency Injection and runtime provider resolution.
+- Controller / Service separation.
+- DTO classes, `class-validator`, `class-transformer`, and global `ValidationPipe`.
+- Built-in NestJS HTTP exceptions and default exception handling.
+- Swagger document generation and DTO schema metadata.
+- Feature-based module organization.
 
 ## Architecture decisions
 
@@ -64,12 +60,12 @@ After the review findings are fixed, verify the API manually via Swagger/Postman
 - SNS/SQS and the transactional outbox will be introduced with a real asynchronous business workflow.
 - Automated tests are intentionally out of scope initially.
 - Routine CRUD endpoints will be grouped into functional implementation blocks rather than discussed one by one.
-- Vehicles are operational assets with historical references; prefer deactivation over hard deletion unless a specific hard-delete requirement exists.
+- Vehicles are operational assets with historical references; deactivation is preferred over hard deletion.
 - The repository is the source of truth for durable learning progress.
 
 ## Next task
 
-Address the Vehicles API code-review findings as one cleanup pass. Then run the application/build and manually verify the functional API. After that, move to PostgreSQL persistence.
+Run `pnpm install` from the repository root to refresh the lockfile after moving Swagger into runtime dependencies. Then run `pnpm --filter fleet-service build` and manually verify the API through Swagger or curl.
 
 ## Session log
 
@@ -77,4 +73,4 @@ Address the Vehicles API code-review findings as one cleanup pass. Then run the 
 |---|---|---|
 | Project setup | Selected domain, goals, learning approach, and first milestone | Complete |
 | NestJS bootstrap and DI | Created Fleet Service scaffold and Vehicles module; discussed bootstrap, module providers, DI runtime resolution, and controller/service separation | Complete |
-| Vehicles API slice | Implemented in-memory CRUD/activation API, request validation, and Swagger bootstrap; code review findings recorded for cleanup | In review |
+| Vehicles API slice | Implemented and refactored in-memory vehicle operations, validation, error handling, UUIDs, and Swagger | Implemented; local build verification pending |
