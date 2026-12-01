@@ -5,4 +5,5 @@ export interface Vehicle {
   model: string;
   year: number;
   status: 'available' | 'assigned' | 'in_service';
+  isActive: boolean;
 }
