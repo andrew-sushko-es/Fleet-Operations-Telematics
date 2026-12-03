@@ -21,7 +21,6 @@ import { ConfigService } from '@nestjs/config';
           username: configService.get('db.username'),
           password: configService.get('db.password'),
           database: configService.get('db.database'),
-          entities: [],
           autoLoadEntities: true,
           synchronize: false,
         };
