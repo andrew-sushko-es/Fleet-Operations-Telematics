@@ -7,6 +7,9 @@ import {
 import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
 import { Vehicle } from './models/vehicle.model.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { VehicleEntity } from './entities/vehicle.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class VehiclesService {
@@ -31,6 +34,11 @@ export class VehiclesService {
     },
   ];
 
+  constructor(
+    @InjectRepository(VehicleEntity)
+    private usersRepository: Repository<VehicleEntity>,
+  ) {}
+
   private findItem(id: string) {
     const vehicle = this.vehicles.find((item) => item.id === id);
 
@@ -44,8 +52,7 @@ export class VehiclesService {
   private isRegistrationNumberUnique(registrationNumber: string, id?: string) {
     return !this.vehicles.some(
       (vehicle) =>
-        vehicle.id !== id &&
-        vehicle.registrationNumber === registrationNumber,
+        vehicle.id !== id && vehicle.registrationNumber === registrationNumber,
     );
   }
 
