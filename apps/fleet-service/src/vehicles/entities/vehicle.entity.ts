@@ -15,7 +15,7 @@ export class VehicleEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column('varchar', { length: 20, nullable: false })
+  @Column('varchar', { length: 20, nullable: false, unique: true })
   registrationNumber: string;
   @Column('varchar', { length: 50, nullable: false })
   make: string;
