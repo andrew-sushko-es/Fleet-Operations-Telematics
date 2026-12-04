@@ -8,7 +8,7 @@ import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { VehicleEntity } from './entities/vehicle.entity.js';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 
 @Injectable()
 export class VehiclesService {
@@ -31,13 +31,11 @@ export class VehiclesService {
     registrationNumber: string,
     id?: string,
   ) {
-    const vehicles = await this.vehiclesRepository.findBy({
+    const vehicle = await this.vehiclesRepository.findOneBy({
       registrationNumber,
+      id: id ? Not(id) : undefined,
     });
-    return !vehicles.some(
-      (vehicle) =>
-        vehicle.id !== id && vehicle.registrationNumber === registrationNumber,
-    );
+    return !vehicle;
   }
 
   async getList() {
@@ -53,15 +51,17 @@ export class VehiclesService {
   }
 
   async addItem(item: CreateVehicleDto) {
-    if (!(await this.isRegistrationNumberUnique(item.registrationNumber))) {
+    const isUnique = await this.isRegistrationNumberUnique(
+      item.registrationNumber,
+    );
+    if (!isUnique) {
       throw new ConflictException(
         'Vehicle with this registration number already exists',
       );
     }
     const vehicle = new VehicleEntity();
     Object.assign(vehicle, item);
-    this.vehiclesRepository.save(vehicle);
-    return vehicle;
+    return await this.vehiclesRepository.save(vehicle);
   }
 
   async updateItem(id: string, item: UpdateVehicleDto) {
@@ -69,7 +69,7 @@ export class VehiclesService {
 
     if (
       item.registrationNumber &&
-      !this.isRegistrationNumberUnique(item.registrationNumber, id)
+      !(await this.isRegistrationNumberUnique(item.registrationNumber, id))
     ) {
       throw new ConflictException(
         'Vehicle with this registration number already exists',
@@ -77,21 +77,18 @@ export class VehiclesService {
     }
 
     Object.assign(vehicle, item);
-    this.vehiclesRepository.save(vehicle);
-    return vehicle;
+    return await this.vehiclesRepository.save(vehicle);
   }
 
   async deactivateVehicle(id: string) {
     const vehicle = await this.findItem(id);
     vehicle.isActive = false;
-    this.vehiclesRepository.save(vehicle);
-    return vehicle;
+    return await this.vehiclesRepository.save(vehicle);
   }
 
   async activateVehicle(id: string) {
     const vehicle = await this.findItem(id);
     vehicle.isActive = true;
-    this.vehiclesRepository.save(vehicle);
-    return vehicle;
+    return await this.vehiclesRepository.save(vehicle);
   }
 }
