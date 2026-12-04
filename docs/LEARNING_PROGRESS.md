@@ -13,43 +13,54 @@ Learning style: implementation-first. Work in functional increments; explain con
 - [x] High-level technology direction selected
 - [x] Learning approach agreed: build first; theory when needed
 - [x] NestJS application scaffold created in `apps/fleet-service`
-- [x] Initial `VehiclesModule` created
-- [x] In-memory Vehicles API implemented with create, list, get, update, activate, and deactivate operations
+- [x] Initial `VehiclesModule` and vehicle API implemented
 - [x] Global request validation configured with `ValidationPipe`
 - [x] Swagger configured for Fleet Operations API
 - [x] Vehicles API review findings addressed
-- [ ] Verify the updated application build and API manually
-- [ ] Persist vehicles in PostgreSQL
-- [ ] Run application and PostgreSQL through Docker Compose
+- [x] Docker fundamentals and Docker Compose configuration practiced
+- [x] PostgreSQL configured in Docker Compose with persistent named volume
+- [x] NestJS configuration loaded from environment variables
+- [x] TypeORM connected to PostgreSQL
+- [x] `VehicleEntity` and TypeORM repository persistence implemented
+- [x] TypeORM CLI DataSource and migration scripts configured
+- [x] Initial vehicles migration generated and applied
+- [x] Vehicles API manually verified end-to-end against PostgreSQL
 
 ## Current milestone
 
-### Milestone 01 — Working Fleet Service
+### Milestone 01 — Persistent Fleet Service
 
-The in-memory Vehicles API has been implemented and refactored:
-- Feature-based module structure.
+The first Fleet Service vertical slice is implemented and manually verified:
+- Feature-based NestJS module structure.
 - Create and partial-update DTOs.
 - Global validation with `whitelist`, `forbidNonWhitelisted`, and `transform`.
 - Built-in HTTP exceptions for missing vehicles and duplicate registration numbers.
-- UUID-based identifiers.
-- Registration number trimming and uppercasing.
-- Activation/deactivation instead of hard deletion.
 - Swagger metadata and DTO schema properties.
-- Swagger package is a runtime dependency.
+- Docker Compose PostgreSQL service with a named data volume.
+- Environment-based database configuration through `@nestjs/config`.
+- TypeORM integration using `forRootAsync` and feature-scoped repositories.
+- `VehicleEntity` maps the vehicles table, including enum status and timestamps.
+- Database schema is managed through migrations; `synchronize` remains disabled.
+- TypeORM CLI uses a standalone DataSource and loads environment variables independently of NestJS.
+- Vehicles can be created, listed, retrieved, partially updated, activated, and deactivated through the API.
+- Manual checks confirmed persistence, duplicate-registration conflict handling, partial updates, and active/inactive list behavior.
 
-Next: update the lockfile locally, run the build, and manually verify the API. Then introduce PostgreSQL persistence and migrations.
-
-**Initial scope:** Do not add Cognito, AWS deployment, separate microservices, or automated tests yet. Introduce those when the project reaches the relevant requirement.
+**Initial scope boundaries:** Cognito, AWS deployment, separate microservices, telemetry storage, messaging, and automated tests remain out of scope until a real workflow requires them.
 
 ## Concepts learned
 
-- NestJS bootstrap and module initialization.
-- Dependency Injection and runtime provider resolution.
+- NestJS bootstrap, module initialization, and Dependency Injection.
 - Controller / Service separation.
 - DTO classes, `class-validator`, `class-transformer`, and global `ValidationPipe`.
 - Built-in NestJS HTTP exceptions and default exception handling.
 - Swagger document generation and DTO schema metadata.
-- Feature-based module organization.
+- Docker images vs containers; Dockerfile vs Docker Compose.
+- Compose services, port mapping, environment variables, named volumes, networks, and healthchecks.
+- NestJS configuration with `ConfigModule` and `ConfigService`.
+- TypeORM DataSource, entities, repositories, and NestJS repository injection.
+- Entity metadata vs database schema and versioned migrations.
+- Why TypeORM CLI needs its own DataSource configuration outside the NestJS dependency-injection context.
+- PostgreSQL uniqueness constraints as the database-level integrity guarantee, in addition to service-level checks.
 
 ## Architecture decisions
 
@@ -65,7 +76,7 @@ Next: update the lockfile locally, run the build, and manually verify the API. T
 
 ## Next task
 
-Run `pnpm install` from the repository root to refresh the lockfile after moving Swagger into runtime dependencies. Then run `pnpm --filter fleet-service build` and manually verify the API through Swagger or curl.
+Move from the initial vehicle persistence slice into the next meaningful fleet-domain capability. Before adding infrastructure, define the business workflow and its data requirements. A suitable next increment is vehicle assignment to a driver, including the relevant domain rules and relational model.
 
 ## Session log
 
@@ -73,4 +84,7 @@ Run `pnpm install` from the repository root to refresh the lockfile after moving
 |---|---|---|
 | Project setup | Selected domain, goals, learning approach, and first milestone | Complete |
 | NestJS bootstrap and DI | Created Fleet Service scaffold and Vehicles module; discussed bootstrap, module providers, DI runtime resolution, and controller/service separation | Complete |
-| Vehicles API slice | Implemented and refactored in-memory vehicle operations, validation, error handling, UUIDs, and Swagger | Implemented; local build verification pending |
+| Vehicles API slice | Implemented vehicle operations, validation, error handling, UUIDs, and Swagger | Complete |
+| Docker fundamentals | Learned image/container concepts and authored a PostgreSQL Compose configuration with persistent storage | Complete |
+| PostgreSQL persistence | Connected NestJS and TypeORM to PostgreSQL; created entity, repository-based service, CLI DataSource, and migration | Complete |
+| Persistence verification | Applied migration and manually verified vehicle API behavior against the database | Complete |
