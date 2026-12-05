@@ -17,8 +17,8 @@ export class DriverEntity {
   @Column('varchar', { length: 20, nullable: false, unique: true })
   licenseNumber: string;
 
-  @Column('timestamp with time zone', { nullable: false })
-  licenseExpiresAt: Date;
+  @Column('date', { nullable: false })
+  licenseExpiresAt: string;
 
   @Column('boolean', { nullable: false, default: true })
   isActive: boolean;
