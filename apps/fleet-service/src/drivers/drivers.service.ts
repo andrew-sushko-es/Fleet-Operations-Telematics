@@ -23,7 +23,7 @@ export class DriversService {
     const driver = await this.driversRepository.findOneBy({ id });
 
     if (!driver) {
-      throw new NotFoundException(`Vehicle with ID ${id} not found`);
+      throw new NotFoundException(`Driver with ID ${id} not found`);
     }
 
     return driver;
@@ -43,7 +43,10 @@ export class DriversService {
 
   async createDriver(item: CreateDriverDto) {
     const driver = new DriverEntity();
-    Object.assign(driver, item);
+    Object.assign(driver, {
+      ...item,
+      licenseExpiresAt: new Date(item.licenseExpiresAt),
+    });
 
     const isDriverWithThisLicenseExists =
       await this.driversRepository.findOneBy({
@@ -61,7 +64,13 @@ export class DriversService {
 
   async updateDriver(id: string, item: UpdateDriverDto) {
     const driver = await this.findItem(id);
-    Object.assign(driver, item);
+    const { licenseExpiresAt, ...updates } = item;
+
+    Object.assign(driver, updates);
+
+    if (licenseExpiresAt !== undefined) {
+      driver.licenseExpiresAt = new Date(licenseExpiresAt);
+    }
 
     const isDriverWithThisLicenseExists =
       await this.driversRepository.findOneBy({
@@ -81,7 +90,7 @@ export class DriversService {
   async activateDriver(id: string) {
     const driver = await this.findItem(id);
     driver.isActive = true;
-    return await this.driversRepository.save(driver);
+    return this.driversRepository.save(driver);
   }
 
   async deactivateDriver(id: string) {
