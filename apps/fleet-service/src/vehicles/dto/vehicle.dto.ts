@@ -45,7 +45,9 @@ export class CreateVehicleDto {
   year: number;
 }
 
-export class UpdateVehicleDto extends PartialType(CreateVehicleDto) {}
+export class UpdateVehicleDto extends PartialType(CreateVehicleDto, {
+  skipNullProperties: false,
+}) {}
 
 export class ListVehicleQueryDto {
   @IsOptional()
