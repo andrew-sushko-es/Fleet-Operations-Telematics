@@ -1,13 +1,16 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Length,
   Max,
   Min,
 } from 'class-validator';
+import { TransformToBoolean } from '../../common/transformers.js';
 
 export class CreateVehicleDto {
   @ApiProperty({ example: 'WZ12345', minLength: 2, maxLength: 20 })
@@ -31,9 +34,22 @@ export class CreateVehicleDto {
   @Length(1, 50)
   model: string;
 
-  @ApiProperty({ example: 2024, minimum: 1980, maximum: new Date().getFullYear() })
+  @ApiProperty({
+    example: 2024,
+    minimum: 1980,
+    maximum: new Date().getFullYear(),
+  })
   @IsInt()
   @Min(1980)
   @Max(new Date().getFullYear())
   year: number;
+}
+
+export class UpdateVehicleDto extends PartialType(CreateVehicleDto) {}
+
+export class ListVehicleQueryDto {
+  @IsOptional()
+  @IsBoolean()
+  @TransformToBoolean()
+  isActive?: boolean;
 }

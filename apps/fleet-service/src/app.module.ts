@@ -5,10 +5,10 @@ import { AppService } from './app.service.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 import { AppConfigModule } from './config/config.module.js';
 import { ConfigService } from '@nestjs/config';
+import { DriversModule } from './drivers/drivers.module.js';
 
 @Module({
   imports: [
-    VehiclesModule,
     AppConfigModule,
     TypeOrmModule.forRootAsync({
       imports: [AppConfigModule],
@@ -26,6 +26,8 @@ import { ConfigService } from '@nestjs/config';
         };
       },
     }),
+    VehiclesModule,
+    DriversModule,
   ],
   controllers: [AppController],
   providers: [AppService],

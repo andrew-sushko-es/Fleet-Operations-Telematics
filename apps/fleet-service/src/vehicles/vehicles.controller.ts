@@ -5,44 +5,52 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
-import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
+import { ApiQuery, ApiTags } from '@nestjs/swagger';
 import { VehiclesService } from './vehicles.service.js';
+import {
+  CreateVehicleDto,
+  ListVehicleQueryDto,
+  UpdateVehicleDto,
+} from './dto/vehicle.dto.js';
 
 @ApiTags('vehicles')
 @Controller('vehicles')
 export class VehiclesController {
   constructor(private readonly vehiclesService: VehiclesService) {}
 
+  @ApiQuery({ type: 'boolean', name: 'isActive', required: false })
   @Get()
-  getVehicles() {
-    return this.vehiclesService.getList();
+  async getVehicles(@Query() query: ListVehicleQueryDto) {
+    return await this.vehiclesService.getList(query);
   }
 
   @Get(':id')
-  getVehicle(@Param('id') id: string) {
-    return this.vehiclesService.getOne(id);
+  async getVehicle(@Param('id') id: string) {
+    return await this.vehiclesService.getOne(id);
   }
 
   @Post()
-  createVehicle(@Body() createDto: CreateVehicleDto) {
-    return this.vehiclesService.addItem(createDto);
+  async createVehicle(@Body() createDto: CreateVehicleDto) {
+    return await this.vehiclesService.addItem(createDto);
   }
 
   @Patch(':id')
-  updateVehicle(@Param('id') id: string, @Body() updateDto: UpdateVehicleDto) {
-    return this.vehiclesService.updateItem(id, updateDto);
+  async updateVehicle(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateVehicleDto,
+  ) {
+    return await this.vehiclesService.updateItem(id, updateDto);
   }
 
   @Patch(':id/activate')
-  activateVehicle(@Param('id') id: string) {
-    return this.vehiclesService.activateVehicle(id);
+  async activateVehicle(@Param('id') id: string) {
+    return await this.vehiclesService.activateVehicle(id);
   }
 
   @Patch(':id/deactivate')
-  deactivateVehicle(@Param('id') id: string) {
-    return this.vehiclesService.deactivateVehicle(id);
+  async deactivateVehicle(@Param('id') id: string) {
+    return await this.vehiclesService.deactivateVehicle(id);
   }
 }

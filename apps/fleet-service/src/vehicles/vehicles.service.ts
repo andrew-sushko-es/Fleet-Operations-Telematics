@@ -3,11 +3,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
-import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { VehicleEntity } from './entities/vehicle.entity.js';
 import { Not, Repository } from 'typeorm';
+import {
+  CreateVehicleDto,
+  ListVehicleQueryDto,
+  UpdateVehicleDto,
+} from './dto/vehicle.dto.js';
 
 @Injectable()
 export class VehiclesService {
@@ -37,10 +40,10 @@ export class VehiclesService {
     return !vehicle;
   }
 
-  async getList() {
+  async getList(query: ListVehicleQueryDto) {
     return this.vehiclesRepository.find({
       where: {
-        isActive: true,
+        isActive: query.isActive,
       },
     });
   }
@@ -60,7 +63,7 @@ export class VehiclesService {
     }
     const vehicle = new VehicleEntity();
     Object.assign(vehicle, item);
-    return await this.vehiclesRepository.save(vehicle);
+    return this.vehiclesRepository.save(vehicle);
   }
 
   async updateItem(id: string, item: UpdateVehicleDto) {
@@ -76,18 +79,18 @@ export class VehiclesService {
     }
 
     Object.assign(vehicle, item);
-    return await this.vehiclesRepository.save(vehicle);
+    return this.vehiclesRepository.save(vehicle);
   }
 
   async deactivateVehicle(id: string) {
     const vehicle = await this.findItem(id);
     vehicle.isActive = false;
-    return await this.vehiclesRepository.save(vehicle);
+    return this.vehiclesRepository.save(vehicle);
   }
 
   async activateVehicle(id: string) {
     const vehicle = await this.findItem(id);
     vehicle.isActive = true;
-    return await this.vehiclesRepository.save(vehicle);
+    return this.vehiclesRepository.save(vehicle);
   }
 }
