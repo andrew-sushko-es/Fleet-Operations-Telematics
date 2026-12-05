@@ -19,6 +19,7 @@ async function bootstrap() {
     .setDescription('API for managing fleet vehicles and operations')
     .setVersion('1.0')
     .addTag('vehicles', 'Vehicle management')
+    .addTag('drivers', 'Driver management')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
