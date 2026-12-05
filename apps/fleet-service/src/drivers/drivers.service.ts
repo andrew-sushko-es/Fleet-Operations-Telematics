@@ -42,11 +42,7 @@ export class DriversService {
   }
 
   async createDriver(item: CreateDriverDto) {
-    const driver = new DriverEntity();
-    Object.assign(driver, {
-      ...item,
-      licenseExpiresAt: new Date(item.licenseExpiresAt),
-    });
+    const driver = Object.assign(new DriverEntity(), item);
 
     const isDriverWithThisLicenseExists =
       await this.driversRepository.findOneBy({
@@ -64,13 +60,7 @@ export class DriversService {
 
   async updateDriver(id: string, item: UpdateDriverDto) {
     const driver = await this.findItem(id);
-    const { licenseExpiresAt, ...updates } = item;
-
-    Object.assign(driver, updates);
-
-    if (licenseExpiresAt !== undefined) {
-      driver.licenseExpiresAt = new Date(licenseExpiresAt);
-    }
+    Object.assign(driver, item);
 
     const isDriverWithThisLicenseExists =
       await this.driversRepository.findOneBy({
