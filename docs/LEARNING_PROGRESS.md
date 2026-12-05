@@ -13,45 +13,39 @@ Learning style: implementation-first. Work in functional increments; explain con
 - [x] High-level technology direction selected
 - [x] Learning approach agreed: build first; theory when needed
 - [x] NestJS application scaffold created in `apps/fleet-service`
-- [x] Initial `VehiclesModule` and vehicle API implemented
-- [x] Global request validation configured with `ValidationPipe`
-- [x] Swagger configured for Fleet Operations API
-- [x] Vehicles API review findings addressed
+- [x] Vehicles API implemented with validation, Swagger, and PostgreSQL persistence
 - [x] Docker fundamentals and Docker Compose configuration practiced
 - [x] PostgreSQL configured in Docker Compose with persistent named volume
 - [x] NestJS configuration loaded from environment variables
-- [x] TypeORM connected to PostgreSQL
-- [x] `VehicleEntity` and TypeORM repository persistence implemented
-- [x] TypeORM CLI DataSource and migration scripts configured
-- [x] Initial vehicles migration generated and applied
-- [x] Vehicles API manually verified end-to-end against PostgreSQL
+- [x] TypeORM connected to PostgreSQL; CLI DataSource and migration scripts configured
+- [x] Vehicles entity, migration, repository service, and API manually verified
+- [x] DriversModule implemented with DTOs, Entity, Repository service, Controller, and migration
+- [x] Driver license expiry modeled as date-only (`YYYY-MM-DD` / PostgreSQL `DATE`)
+- [x] Driver license expiry column rename and type-conversion migrations added
+- [x] Drivers Swagger metadata and input validation improved
 
 ## Current milestone
 
-### Milestone 01 — Persistent Fleet Service
+### Milestone 02 — Driver & Vehicle Assignment
 
-The first Fleet Service vertical slice is implemented and manually verified:
-- Feature-based NestJS module structure.
-- Create and partial-update DTOs.
-- Global validation with `whitelist`, `forbidNonWhitelisted`, and `transform`.
-- Built-in HTTP exceptions for missing vehicles and duplicate registration numbers.
-- Swagger metadata and DTO schema properties.
-- Docker Compose PostgreSQL service with a named data volume.
-- Environment-based database configuration through `@nestjs/config`.
-- TypeORM integration using `forRootAsync` and feature-scoped repositories.
-- `VehicleEntity` maps the vehicles table, including enum status and timestamps.
-- Database schema is managed through migrations; `synchronize` remains disabled.
-- TypeORM CLI uses a standalone DataSource and loads environment variables independently of NestJS.
-- Vehicles can be created, listed, retrieved, partially updated, activated, and deactivated through the API.
-- Manual checks confirmed persistence, duplicate-registration conflict handling, partial updates, and active/inactive list behavior.
+Vehicles and drivers are now persisted in PostgreSQL and exposed through separate NestJS feature modules.
 
-**Initial scope boundaries:** Cognito, AWS deployment, separate microservices, telemetry storage, messaging, and automated tests remain out of scope until a real workflow requires them.
+The Driver model includes:
+- UUID primary key.
+- Full name and unique license number.
+- License expiry as a calendar date, not a timestamp.
+- Active/inactive lifecycle.
+- Created/updated timestamps.
+
+Driver API supports create, list with optional active filter, retrieve, partial update, activate, and deactivate.
+
+The next vertical slice is assignment history and the transactional workflow connecting drivers and vehicles.
 
 ## Concepts learned
 
-- NestJS bootstrap, module initialization, and Dependency Injection.
+- NestJS bootstrap, modules, Dependency Injection, and feature-based organization.
 - Controller / Service separation.
-- DTO classes, `class-validator`, `class-transformer`, and global `ValidationPipe`.
+- DTO classes, `class-validator`, `class-transformer`, global `ValidationPipe`, and partial update contracts.
 - Built-in NestJS HTTP exceptions and default exception handling.
 - Swagger document generation and DTO schema metadata.
 - Docker images vs containers; Dockerfile vs Docker Compose.
@@ -60,7 +54,10 @@ The first Fleet Service vertical slice is implemented and manually verified:
 - TypeORM DataSource, entities, repositories, and NestJS repository injection.
 - Entity metadata vs database schema and versioned migrations.
 - Why TypeORM CLI needs its own DataSource configuration outside the NestJS dependency-injection context.
-- PostgreSQL uniqueness constraints as the database-level integrity guarantee, in addition to service-level checks.
+- PostgreSQL UNIQUE constraints and indexes, including partial unique indexes.
+- Transactions: BEGIN, COMMIT, ROLLBACK, and ACID properties.
+- Row-level locking with `SELECT ... FOR UPDATE` / TypeORM `pessimistic_write`.
+- Date-only API values, TypeScript string representation, and PostgreSQL `DATE`.
 
 ## Architecture decisions
 
@@ -72,11 +69,18 @@ The first Fleet Service vertical slice is implemented and manually verified:
 - Automated tests are intentionally out of scope initially.
 - Routine CRUD endpoints will be grouped into functional implementation blocks rather than discussed one by one.
 - Vehicles are operational assets with historical references; deactivation is preferred over hard deletion.
+- Drivers are deactivated rather than deleted because assignment history may refer to them.
+- License expiry is a calendar date and is stored as PostgreSQL `DATE` to avoid time-zone shifts.
 - The repository is the source of truth for durable learning progress.
 
 ## Next task
 
-Move from the initial vehicle persistence slice into the next meaningful fleet-domain capability. Before adding infrastructure, define the business workflow and its data requirements. A suitable next increment is vehicle assignment to a driver, including the relevant domain rules and relational model.
+Implement the Vehicle Assignment workflow:
+- Persist assignment history rather than overwriting prior assignments.
+- Prevent more than one active assignment per vehicle and per driver using partial unique indexes.
+- Assign/unassign in a database transaction.
+- Lock affected rows with pessimistic write locks while checking current driver and vehicle state.
+- Keep vehicle status synchronized with assignment state.
 
 ## Session log
 
@@ -88,3 +92,5 @@ Move from the initial vehicle persistence slice into the next meaningful fleet-d
 | Docker fundamentals | Learned image/container concepts and authored a PostgreSQL Compose configuration with persistent storage | Complete |
 | PostgreSQL persistence | Connected NestJS and TypeORM to PostgreSQL; created entity, repository-based service, CLI DataSource, and migration | Complete |
 | Persistence verification | Applied migration and manually verified vehicle API behavior against the database | Complete |
+| Drivers API | Implemented DriversModule, PostgreSQL migration, date-only license expiry, Swagger, validation, and manual verification | Complete |
+| Assignment foundations | Studied partial unique indexes, transactions, ACID, and pessimistic row locking | In progress |
