@@ -30,7 +30,6 @@ export class DriversService {
   }
 
   async getList(query: ListDriverQueryDto) {
-    console.log(query);
     return this.driversRepository.find({
       where: {
         isActive: query.isActive,
