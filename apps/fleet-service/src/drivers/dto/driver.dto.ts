@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
 } from 'class-validator';
 import { TransformToBoolean } from '../../common/transformers.js';
 
@@ -23,11 +24,13 @@ export class CreateDriverDto {
   licenseNumber: string;
 
   @ApiProperty({
-    example: new Date().toISOString(),
-    format: 'date-time',
+    example: '2027-04-15',
+    format: 'date',
   })
+  @IsString()
   @IsNotEmpty()
-  @IsDateString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
   licenseExpiresAt: string;
 }
 
