@@ -31,7 +31,9 @@ export class CreateDriverDto {
   licenseExpiresAt: string;
 }
 
-export class UpdateDriverDto extends PartialType(CreateDriverDto) {}
+export class UpdateDriverDto extends PartialType(CreateDriverDto, {
+  skipNullProperties: false,
+}) {}
 
 export class ListDriverQueryDto {
   @IsOptional()
