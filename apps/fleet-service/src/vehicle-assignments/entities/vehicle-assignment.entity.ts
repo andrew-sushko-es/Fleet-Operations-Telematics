@@ -1,5 +1,6 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -9,26 +10,26 @@ import {
 import { VehicleEntity } from '../../vehicles/entities/vehicle.entity.js';
 import { DriverEntity } from '../../drivers/entities/driver.entity.js';
 
-@Entity('vehicle-assignments')
+@Entity('vehicle_assignments')
 export class VehicleAssignmentEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Index({ unique: true, where: '"unassignedAt" IS NULL' })
-  @ManyToOne(() => DriverEntity, (driver) => driver.id, {
+  @ManyToOne(() => DriverEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
   })
   driver: DriverEntity;
   @Index({ unique: true, where: '"unassignedAt" IS NULL' })
-  @ManyToOne(() => VehicleEntity, (vehicle) => vehicle.id, {
+  @ManyToOne(() => VehicleEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
   })
   vehicle: VehicleEntity;
 
-  @Column({ type: 'timestamp with time zone', nullable: false })
-  assignedAt: string;
+  @CreateDateColumn({ type: 'timestamp with time zone' })
+  assignedAt: Date;
   @Column({ type: 'timestamp with time zone', nullable: true })
-  unassignedAt: string;
+  unassignedAt: Date | null;
 }
