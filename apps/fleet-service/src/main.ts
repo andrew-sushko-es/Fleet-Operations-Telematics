@@ -20,6 +20,7 @@ async function bootstrap() {
     .setVersion('1.0')
     .addTag('vehicles', 'Vehicle management')
     .addTag('drivers', 'Driver management')
+    .addTag('vehicle-assignments', 'Vehicle Assignments')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
