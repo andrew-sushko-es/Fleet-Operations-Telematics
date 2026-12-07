@@ -27,7 +27,7 @@ export class VehicleAssignmentsService {
       const driver = await manager.findOne(DriverEntity, {
         where: { id: driverId },
         lock: {
-          mode: 'pessimistic_read',
+          mode: 'pessimistic_write',
         },
       });
 
@@ -95,16 +95,13 @@ export class VehicleAssignmentsService {
 
   async unassignVehicleFromDriver(id: string) {
     return this.dataSource.transaction(async (manager) => {
-      const initialAssignment = await manager.findOne(
-        VehicleAssignmentEntity,
-        {
-          where: { id },
-          relations: {
-            driver: true,
-            vehicle: true,
-          },
+      const initialAssignment = await manager.findOne(VehicleAssignmentEntity, {
+        where: { id },
+        relations: {
+          driver: true,
+          vehicle: true,
         },
-      );
+      });
 
       if (!initialAssignment) {
         throw notFoundException(

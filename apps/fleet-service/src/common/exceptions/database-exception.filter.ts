@@ -22,9 +22,7 @@ interface DatabaseErrorResponse {
 }
 
 @Catch(QueryFailedError)
-export class DatabaseExceptionFilter
-  implements ExceptionFilter<QueryFailedError>
-{
+export class DatabaseExceptionFilter implements ExceptionFilter<QueryFailedError> {
   private readonly logger = new Logger(DatabaseExceptionFilter.name);
 
   catch(exception: QueryFailedError, host: ArgumentsHost): void {
@@ -46,6 +44,7 @@ export class DatabaseExceptionFilter
   private getResponse(code?: string): DatabaseErrorResponse {
     switch (code) {
       case '23503':
+      case '23505':
         return {
           statusCode: HttpStatus.CONFLICT,
           error: 'Conflict',
