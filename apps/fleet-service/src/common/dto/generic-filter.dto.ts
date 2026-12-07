@@ -9,16 +9,16 @@ export class GenericPaginationDto {
   @IsInt()
   @IsPositive()
   @Min(1)
-  page?: number;
+  page: number = 1;
 
-  @ApiProperty({ example: 10, minimum: 1, default: 10, required: false })
+  @ApiProperty({ example: 20, minimum: 1, default: 20, required: false })
   @IsInt()
   @Type(() => Number)
   @IsOptional()
   @IsPositive()
   @Min(1)
   @Max(100)
-  limit?: number;
+  limit: number = 20;
 }
 
 export class GenericFilterDto extends GenericPaginationDto {}
