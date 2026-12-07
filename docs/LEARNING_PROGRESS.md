@@ -49,6 +49,43 @@ Driver API supports create, list with optional active filter, retrieve, partial 
 
 The assignment workflow supports assigning a vehicle to a driver and completing an assignment while retaining history. Both operations use database transactions and row-level locks. PostgreSQL partial unique indexes enforce at most one active assignment per driver and per vehicle. Read APIs expose assignment history with driver/vehicle/status filters and pagination, plus current assignments. Response relations select only the fields needed by these endpoints. UUID route parameters are validated before reaching the database. The database exception filter maps PostgreSQL `23505` by exact constraint/index name to domain-specific conflicts for duplicate driver licenses, duplicate vehicle registrations, and active-assignment uniqueness.
 
+The main assign/unassign/deactivate concurrency scenarios have been reviewed. The remaining discussion is whether activate operations require serialized state transitions or can retain simple last-write-wins behavior; do not add transactions or locks without a defined business requirement.
+
+## Planned roadmap
+
+The roadmap is a learning direction, not a rigid sequence. Introduce infrastructure and complexity when a real project requirement justifies them.
+
+### Phase 1 — Core Backend
+
+- [x] **01. NestJS & Infrastructure Foundations** — NestJS modules, controllers, providers and DI; REST API, DTO validation and Swagger; Docker Compose; PostgreSQL, TypeORM and migrations.
+- [x] **02. Fleet Core & Assignment Management** — Vehicles, Drivers, Assignment workflows and history; transactions, row-level locks, constraints, centralized database error handling, filtering and pagination.
+
+### Phase 2 — Business Workflows
+
+- [ ] **03. Trip Management** — Trip data model and relationships; lifecycle/state transitions; start, complete and cancel workflows; odometer readings; business validation and transactions where required.
+- [ ] **04. Maintenance Management** — Maintenance records and schedules; maintenance lifecycle and history; rules preventing assignment of vehicles that are unavailable for service.
+- [ ] **05. Fleet Operations Improvements** — Cross-entity business workflows, data consistency, query/index optimization, API design refinements and preparation for multi-tenancy.
+
+### Phase 3 — Real-time & Event-Driven Architecture
+
+- [ ] **06. WebSocket & Real-time Communication** — HTTP polling vs WebSocket; WebSocket protocol vs Socket.IO; NestJS Gateways; JWT authentication and authorization; rooms, namespaces and broadcasting; reconnect/heartbeat handling; integration with Trip and Vehicle events; Redis adapter when horizontal scaling is needed. Build a live fleet dashboard.
+- [ ] **07. Telematics & Data Ingestion** — GPS/IoT ingestion; location, speed and odometer updates; validation and normalization; high-frequency data handling; PostgreSQL vs DynamoDB access patterns; current vehicle state vs telemetry history; publish relevant live updates through WebSocket.
+- [ ] **08. Messaging & Asynchronous Processing** — Event-driven architecture; NestJS events; message brokers; AWS SNS/SQS; producers/consumers; retries and dead-letter queues; idempotency; transactional outbox when a real workflow requires reliable event delivery.
+
+### Phase 4 — Cloud & Production Engineering
+
+- [ ] **09. AWS & Cloud Infrastructure** — IAM; Cognito and OAuth 2.0/OIDC; S3; Lambda; DynamoDB; SNS/SQS; CloudWatch; networking fundamentals; Terraform.
+- [ ] **10. Production Readiness & DevOps** — Production Docker setup; GitHub Actions CI/CD; environment and secret management; logging, monitoring and health checks; graceful shutdown; performance profiling; security; horizontal scaling and AWS deployment.
+
+### Cross-cutting topics
+
+- Automated testing (unit, integration and e2e) after the core workflows are established.
+- Redis and caching when justified by access patterns.
+- PostgreSQL query analysis and `EXPLAIN ANALYZE` as query complexity grows.
+- Multi-tenancy when designing tenant isolation and authorization.
+- Backend security throughout the project.
+- System design as the architecture grows.
+
 ## Concepts learned
 
 - NestJS bootstrap, modules, Dependency Injection, and feature-based organization.
@@ -65,6 +102,8 @@ The assignment workflow supports assigning a vehicle to a driver and completing 
 - PostgreSQL UNIQUE constraints and indexes, including partial unique indexes.
 - Transactions: BEGIN, COMMIT, ROLLBACK, and ACID properties.
 - Row-level locking with `SELECT ... FOR UPDATE` / TypeORM `pessimistic_write`.
+- PostgreSQL MVCC and the visibility of committed vs uncommitted changes under READ COMMITTED.
+- Difference between ordinary SELECT and locking reads/writes when a row is locked.
 - Centralized handling of PostgreSQL query errors and stable application error codes.
 - Mapping PostgreSQL SQLSTATE `23505` using the exact unique constraint/index name.
 - TypeORM QueryBuilder filtering, joins, pagination, and count metadata.
@@ -82,11 +121,13 @@ The assignment workflow supports assigning a vehicle to a driver and completing 
 - Vehicles are operational assets with historical references; deactivation is preferred over hard deletion.
 - Drivers are deactivated rather than deleted because assignment history may refer to them.
 - License expiry is a calendar date and is stored as PostgreSQL `DATE` to avoid time-zone shifts.
+- WebSocket will complement REST rather than replace it: REST remains for request/response operations and history; WebSocket is for live events and updates.
+- Start with a single NestJS WebSocket Gateway and introduce Redis-based cross-instance broadcasting only when scaling requires it.
 - The repository is the source of truth for durable learning progress.
 
 ## Next task
 
-Review concurrency behavior for assign, unassign, and deactivation. Then choose the next implementation milestone.
+Finish the Assignment concurrency review by deciding the intended semantics for concurrent activate/deactivate operations. Keep simple updates if last-write-wins is acceptable; add transactional locking only if state transitions must be serialized. Then begin Milestone 03 — Trip Management with business requirements and data modeling before implementation.
 
 ## Session log
 
@@ -103,3 +144,5 @@ Review concurrency behavior for assign, unassign, and deactivation. Then choose 
 | Assignment workflow | Implemented assign/unassign transactions, row locks, active-assignment indexes, deactivation guards, and centralized PostgreSQL error handling | Complete |
 | Assignment read APIs | Implemented history filters, pagination, current-assignment lookups, response field selection, and UUID path validation | Complete |
 | PostgreSQL unique-constraint mapping | Mapped known `23505` constraint names to domain-specific 409 responses with a safe fallback | Complete |
+| Assignment concurrency review | Reviewed assign/unassign/deactivate interleavings; discussed MVCC and the remaining activate/deactivate semantics decision | In progress |
+| Roadmap update | Added Trip, Maintenance, WebSocket, Telematics, messaging, AWS and production engineering milestones | Complete |
