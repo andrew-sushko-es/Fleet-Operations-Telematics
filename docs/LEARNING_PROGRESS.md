@@ -23,7 +23,7 @@ Learning style: implementation-first. Work in functional increments; explain con
 - [x] Driver license expiry modeled as date-only (`YYYY-MM-DD` / PostgreSQL `DATE`)
 - [x] Driver license expiry column rename and type-conversion migrations added
 - [x] Drivers Swagger metadata and input validation improved
-- [x] Vehicle Assignment Entity and PostgreSQL migration implemented with two partial unique indexes and foreign keys
+- [x] Vehicle Assignment Entity and migration implemented with two partial unique indexes and foreign keys
 - [x] Assign and unassign workflows implemented with transactions and pessimistic row locks
 - [x] Driver and vehicle deactivation synchronized with assignment operations
 - [x] Centralized database exception filter added for selected PostgreSQL SQLSTATE codes
@@ -34,22 +34,11 @@ Learning style: implementation-first. Work in functional increments; explain con
 
 ## Current milestone
 
-### Milestone 02 — Driver & Vehicle Assignment
+### Milestone 03 — Trip Management
 
-Vehicles, drivers, and assignment history are persisted in PostgreSQL and exposed through separate NestJS feature modules.
+Milestone 02 — Driver & Vehicle Assignment is complete. Concurrency behavior for assign, unassign, and deactivate was reviewed. We chose not to add extra transactions or pessimistic locks to activate/deactivate operations: simple update semantics are sufficient for the current project requirements. Revisit only if a concrete business requirement calls for serialized state transitions.
 
-The Driver model includes:
-- UUID primary key.
-- Full name and unique license number.
-- License expiry as a calendar date, not a timestamp.
-- Active/inactive lifecycle.
-- Created/updated timestamps.
-
-Driver API supports create, list with optional active filter, retrieve, partial update, activate, and deactivate.
-
-The assignment workflow supports assigning a vehicle to a driver and completing an assignment while retaining history. Both operations use database transactions and row-level locks. PostgreSQL partial unique indexes enforce at most one active assignment per driver and per vehicle. Read APIs expose assignment history with driver/vehicle/status filters and pagination, plus current assignments. Response relations select only the fields needed by these endpoints. UUID route parameters are validated before reaching the database. The database exception filter maps PostgreSQL `23505` by exact constraint/index name to domain-specific conflicts for duplicate driver licenses, duplicate vehicle registrations, and active-assignment uniqueness.
-
-The main assign/unassign/deactivate concurrency scenarios have been reviewed. The remaining discussion is whether activate operations require serialized state transitions or can retain simple last-write-wins behavior; do not add transactions or locks without a defined business requirement.
+Milestone 03 starts with business requirements and data modeling before implementation. The initial scope is to model a trip, define its relationship to a vehicle assignment, establish its lifecycle and business invariants, then implement the API incrementally.
 
 ## Planned roadmap
 
@@ -123,11 +112,12 @@ The roadmap is a learning direction, not a rigid sequence. Introduce infrastruct
 - License expiry is a calendar date and is stored as PostgreSQL `DATE` to avoid time-zone shifts.
 - WebSocket will complement REST rather than replace it: REST remains for request/response operations and history; WebSocket is for live events and updates.
 - Start with a single NestJS WebSocket Gateway and introduce Redis-based cross-instance broadcasting only when scaling requires it.
+- Concurrent activate/deactivate operations currently use simple update semantics; do not introduce extra locking without a concrete requirement.
 - The repository is the source of truth for durable learning progress.
 
 ## Next task
 
-Finish the Assignment concurrency review by deciding the intended semantics for concurrent activate/deactivate operations. Keep simple updates if last-write-wins is acceptable; add transactional locking only if state transitions must be serialized. Then begin Milestone 03 — Trip Management with business requirements and data modeling before implementation.
+Milestone 03 — Trip Management: define the trip business requirements, lifecycle, relationships, and invariants before designing the entity and API.
 
 ## Session log
 
@@ -144,5 +134,6 @@ Finish the Assignment concurrency review by deciding the intended semantics for 
 | Assignment workflow | Implemented assign/unassign transactions, row locks, active-assignment indexes, deactivation guards, and centralized PostgreSQL error handling | Complete |
 | Assignment read APIs | Implemented history filters, pagination, current-assignment lookups, response field selection, and UUID path validation | Complete |
 | PostgreSQL unique-constraint mapping | Mapped known `23505` constraint names to domain-specific 409 responses with a safe fallback | Complete |
-| Assignment concurrency review | Reviewed assign/unassign/deactivate interleavings; discussed MVCC and the remaining activate/deactivate semantics decision | In progress |
+| Assignment concurrency review | Reviewed assign/unassign/deactivate interleavings; discussed MVCC; chose simple update semantics for activate/deactivate without extra locks | Complete |
 | Roadmap update | Added Trip, Maintenance, WebSocket, Telematics, messaging, AWS and production engineering milestones | Complete |
+| Trip Management | Began requirements and data-modeling phase | In progress |
