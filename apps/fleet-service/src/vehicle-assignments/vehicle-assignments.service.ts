@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   DataSource,
   IsNull,
-  ObjectLiteral,
-  QueryBuilder,
   Repository,
-  SelectQueryBuilder,
 } from 'typeorm';
 import {
   AssignVehicleDto,
@@ -42,8 +39,15 @@ export class VehicleAssignmentsService extends GenericQueryService {
   async getAssignments(params: VehicleAssignmentsFiltersDto) {
     const query = this.vehicleAssignmentRepository
       .createQueryBuilder('assignment')
-      .leftJoinAndSelect('assignment.driver', 'driver')
-      .leftJoinAndSelect('assignment.vehicle', 'vehicle');
+      .leftJoin('assignment.driver', 'driver')
+      .addSelect(['driver.id', 'driver.fullName'])
+      .leftJoin('assignment.vehicle', 'vehicle')
+      .addSelect([
+        'vehicle.id',
+        'vehicle.registrationNumber',
+        'vehicle.make',
+        'vehicle.model',
+      ]);
 
     return this.filterWithPagination(query, params, (query) => {
       query.orderBy('assignment.assignedAt', SortOrder.DESC);
@@ -74,9 +78,42 @@ export class VehicleAssignmentsService extends GenericQueryService {
       where: {
         unassignedAt: IsNull(),
       },
+      select: {
+        id: true,
+        assignedAt: true,
+        unassignedAt: true,
+        driver: {
+          id: true,
+          fullName: true,
+        },
+        vehicle: {
+          id: true,
+          registrationNumber: true,
+          make: true,
+          model: true,
+        },
+      },
+      select: {
+        id: true,
+        assignedAt: true,
+        unassignedAt: true,
+        driver: {
+          id: true,
+          fullName: true,
+        },
+        vehicle: {
+          id: true,
+          registrationNumber: true,
+          make: true,
+          model: true,
+        },
+      },
       relations: {
         driver: true,
         vehicle: true,
+      },
+      order: {
+        assignedAt: SortOrder.DESC,
       },
     });
   }
