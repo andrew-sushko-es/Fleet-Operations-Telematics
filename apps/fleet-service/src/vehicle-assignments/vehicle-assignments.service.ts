@@ -1,6 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
-import { AssignVehicleDto } from './dto/assign-vehicle.dto.js';
+import {
+  DataSource,
+  IsNull,
+  ObjectLiteral,
+  QueryBuilder,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
+import {
+  AssignVehicleDto,
+  VehicleAssignmentsFiltersDto,
+} from './dto/assign-vehicle.dto.js';
 import { DriverEntity } from '../drivers/entities/driver.entity.js';
 import { VehicleEntity } from '../vehicles/entities/vehicle.entity.js';
 import { VehicleStatusEnum } from '../vehicles/models/vehicle.model.js';
@@ -10,14 +20,109 @@ import {
   conflictException,
   notFoundException,
 } from '../common/exceptions/http-exceptions.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { GenericQueryService } from '../common/services/GenericQueryService.js';
+import { SortOrder } from '../common/constants/query.js';
 
 @Injectable()
-export class VehicleAssignmentsService {
-  constructor(private dataSource: DataSource) {}
+export class VehicleAssignmentsService extends GenericQueryService {
+  constructor(
+    private dataSource: DataSource,
+    @InjectRepository(VehicleAssignmentEntity)
+    private vehicleAssignmentRepository: Repository<VehicleAssignmentEntity>,
+  ) {
+    super();
+  }
 
   private isLicenseExpired(expiresAt: string) {
     const today = new Date().toISOString().slice(0, 10);
     return expiresAt < today;
+  }
+
+  async getAssignments(params: VehicleAssignmentsFiltersDto) {
+    const query = this.vehicleAssignmentRepository
+      .createQueryBuilder('assignment')
+      .leftJoinAndSelect('assignment.driver', 'driver')
+      .leftJoinAndSelect('assignment.vehicle', 'vehicle');
+
+    return this.filterWithPagination(query, params, (query) => {
+      query.orderBy('assignment.assignedAt', SortOrder.DESC);
+
+      if (params.driverId) {
+        query.andWhere('driver.id = :driverId', { driverId: params.driverId });
+      }
+
+      if (params.vehicleId) {
+        query.andWhere('vehicle.id = :vehicleId', {
+          vehicleId: params.vehicleId,
+        });
+      }
+
+      if (params.status) {
+        query.andWhere(
+          params.status === 'active'
+            ? 'assignment.unassignedAt IS NULL'
+            : 'assignment.unassignedAt IS NOT NULL',
+        );
+      }
+      return query;
+    });
+  }
+
+  async getCurrentAssignments() {
+    return this.vehicleAssignmentRepository.find({
+      where: {
+        unassignedAt: IsNull(),
+      },
+      relations: {
+        driver: true,
+        vehicle: true,
+      },
+    });
+  }
+
+  async getDriverCurrentAssignment(driverId: string) {
+    const assignment = await this.vehicleAssignmentRepository.findOne({
+      where: {
+        driver: {
+          id: driverId,
+        },
+        unassignedAt: IsNull(),
+      },
+      relations: {
+        driver: true,
+        vehicle: true,
+      },
+    });
+    if (!assignment) {
+      throw notFoundException(
+        'Driver has no active assignments',
+        ErrorCodes.DRIVER_HAS_NO_ACTIVE_ASSIGNMENT,
+      );
+    }
+    return assignment;
+  }
+
+  async getVehicleCurrentAssignment(vehicleId: string) {
+    const assignment = await this.vehicleAssignmentRepository.findOne({
+      where: {
+        vehicle: {
+          id: vehicleId,
+        },
+        unassignedAt: IsNull(),
+      },
+      relations: {
+        driver: true,
+        vehicle: true,
+      },
+    });
+    if (!assignment) {
+      throw notFoundException(
+        'Vehicle has no active assignments',
+        ErrorCodes.VEHICLE_HAS_NO_ACTIVE_ASSIGNMENT,
+      );
+    }
+    return assignment;
   }
 
   async assignVehicleToDriver(vehicleAssignment: AssignVehicleDto) {
