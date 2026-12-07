@@ -23,12 +23,17 @@ Learning style: implementation-first. Work in functional increments; explain con
 - [x] Driver license expiry modeled as date-only (`YYYY-MM-DD` / PostgreSQL `DATE`)
 - [x] Driver license expiry column rename and type-conversion migrations added
 - [x] Drivers Swagger metadata and input validation improved
+- [x] Vehicle Assignment Entity and PostgreSQL migration implemented with two partial unique indexes and foreign keys
+- [x] Assign and unassign workflows implemented with transactions and pessimistic row locks
+- [x] Driver and vehicle deactivation synchronized with assignment operations
+- [x] Centralized database exception filter added for selected PostgreSQL SQLSTATE codes
+- [x] Assignment workflow manually verified against PostgreSQL
 
 ## Current milestone
 
 ### Milestone 02 — Driver & Vehicle Assignment
 
-Vehicles and drivers are now persisted in PostgreSQL and exposed through separate NestJS feature modules.
+Vehicles, drivers, and assignment history are persisted in PostgreSQL and exposed through separate NestJS feature modules.
 
 The Driver model includes:
 - UUID primary key.
@@ -39,7 +44,9 @@ The Driver model includes:
 
 Driver API supports create, list with optional active filter, retrieve, partial update, activate, and deactivate.
 
-The next vertical slice is assignment history and the transactional workflow connecting drivers and vehicles.
+The assignment workflow now supports assigning a vehicle to a driver and completing an assignment while retaining history. Both operations use database transactions and row-level locks. PostgreSQL partial unique indexes enforce at most one active assignment per driver and per vehicle. A centralized database exception filter translates selected SQLSTATE codes into safe API responses.
+
+Remaining refinement: map SQLSTATE `23505` by the exact unique-index/constraint name so driver and vehicle conflicts receive distinct application error codes.
 
 ## Concepts learned
 
@@ -57,6 +64,7 @@ The next vertical slice is assignment history and the transactional workflow con
 - PostgreSQL UNIQUE constraints and indexes, including partial unique indexes.
 - Transactions: BEGIN, COMMIT, ROLLBACK, and ACID properties.
 - Row-level locking with `SELECT ... FOR UPDATE` / TypeORM `pessimistic_write`.
+- Centralized handling of PostgreSQL query errors and stable application error codes.
 - Date-only API values, TypeScript string representation, and PostgreSQL `DATE`.
 
 ## Architecture decisions
@@ -75,12 +83,7 @@ The next vertical slice is assignment history and the transactional workflow con
 
 ## Next task
 
-Implement the Vehicle Assignment workflow:
-- Persist assignment history rather than overwriting prior assignments.
-- Prevent more than one active assignment per vehicle and per driver using partial unique indexes.
-- Assign/unassign in a database transaction.
-- Lock affected rows with pessimistic write locks while checking current driver and vehicle state.
-- Keep vehicle status synchronized with assignment state.
+Extend the Assignment API with read operations for current assignments and assignment history. Then refine PostgreSQL `23505` mapping by constraint name, and review concurrency behavior for assign, unassign, and deactivation.
 
 ## Session log
 
@@ -93,4 +96,5 @@ Implement the Vehicle Assignment workflow:
 | PostgreSQL persistence | Connected NestJS and TypeORM to PostgreSQL; created entity, repository-based service, CLI DataSource, and migration | Complete |
 | Persistence verification | Applied migration and manually verified vehicle API behavior against the database | Complete |
 | Drivers API | Implemented DriversModule, PostgreSQL migration, date-only license expiry, Swagger, validation, and manual verification | Complete |
-| Assignment foundations | Studied partial unique indexes, transactions, ACID, and pessimistic row locking | In progress |
+| Assignment foundations | Studied partial unique indexes, transactions, ACID, and pessimistic row locking | Complete |
+| Assignment workflow | Implemented assign/unassign transactions, row locks, active-assignment indexes, deactivation guards, and centralized PostgreSQL error handling | Complete; constraint-specific `23505` mapping remains a refinement |
