@@ -9,23 +9,24 @@ export class GenericQueryService {
       query: SelectQueryBuilder<T>,
     ) => SelectQueryBuilder<T>,
   ) {
-    const { page, limit } = params;
+    const page = params.page ?? 1;
+    const limit = params.limit ?? 20;
 
     if (typeof applyCustomFilters === 'function') {
       applyCustomFilters(query);
     }
-    if (page && limit) {
-      query.skip((page - 1) * limit).take(limit);
-    }
+
+    query.skip((page - 1) * limit).take(limit);
 
     const [data, total] = await query.getManyAndCount();
+
     return {
       data,
       meta: {
-        page: page ?? 1,
-        limit: limit ?? total,
+        page,
+        limit,
         total,
-        totalPages: limit ? Math.ceil(total / limit) : 1,
+        totalPages: Math.ceil(total / limit),
       },
     };
   }
