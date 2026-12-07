@@ -14,13 +14,20 @@ export class VehicleAssignmentEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Index({ unique: true, where: '"unassignedAt" IS NULL' })
+  @Index('UQ_vehicle_assignments_active_driver', {
+    unique: true,
+    where: '"unassignedAt" IS NULL',
+  })
   @ManyToOne(() => DriverEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
   })
   driver: DriverEntity;
-  @Index({ unique: true, where: '"unassignedAt" IS NULL' })
+
+  @Index('UQ_vehicle_assignments_active_vehicle', {
+    unique: true,
+    where: '"unassignedAt" IS NULL',
+  })
   @ManyToOne(() => VehicleEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
@@ -29,6 +36,7 @@ export class VehicleAssignmentEntity {
 
   @CreateDateColumn({ type: 'timestamp with time zone' })
   assignedAt: Date;
+
   @Column({ type: 'timestamp with time zone', nullable: true })
   unassignedAt: Date | null;
 }
