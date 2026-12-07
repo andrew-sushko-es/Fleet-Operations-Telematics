@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import { DriverEntity } from './entities/driver.entity.js';
@@ -13,7 +9,10 @@ import {
 } from './dto/driver.dto.js';
 import { VehicleAssignmentEntity } from '../vehicle-assignments/entities/vehicle-assignment.entity.js';
 import { ErrorCodes } from '../common/exceptions/error-codes.js';
-import { conflictException } from '../common/exceptions/http-exceptions.js';
+import {
+  conflictException,
+  notFoundException,
+} from '../common/exceptions/http-exceptions.js';
 
 @Injectable()
 export class DriversService {
@@ -27,7 +26,10 @@ export class DriversService {
     const driver = await this.driversRepository.findOneBy({ id });
 
     if (!driver) {
-      throw new NotFoundException(`Driver with ID ${id} not found`);
+      throw notFoundException(
+        `Driver with ID ${id} not found`,
+        ErrorCodes.DRIVER_NOT_FOUND,
+      );
     }
 
     return driver;
@@ -54,8 +56,9 @@ export class DriversService {
       });
 
     if (isDriverWithThisLicenseExists) {
-      throw new ConflictException(
+      throw conflictException(
         `Driver with such license number ${driver.licenseNumber} exists`,
+        ErrorCodes.DRIVER_LICENSE_NUMBER_ALREADY_EXISTS,
       );
     }
 
@@ -73,8 +76,9 @@ export class DriversService {
       });
 
     if (isDriverWithThisLicenseExists) {
-      throw new ConflictException(
+      throw conflictException(
         `Driver with such license number ${driver.licenseNumber} exists`,
+        ErrorCodes.DRIVER_LICENSE_NUMBER_ALREADY_EXISTS,
       );
     }
 
@@ -97,7 +101,10 @@ export class DriversService {
       });
 
       if (!driver) {
-        throw new NotFoundException(`Driver with ID ${id} not found`);
+        throw notFoundException(
+          `Driver with ID ${id} not found`,
+          ErrorCodes.DRIVER_NOT_FOUND,
+        );
       }
 
       const assignment = await manager.findOne(VehicleAssignmentEntity, {
