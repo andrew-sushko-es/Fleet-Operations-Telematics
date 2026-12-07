@@ -2,18 +2,17 @@ import {
   Body,
   Controller,
   Get,
-  HttpCode,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
-  Response,
 } from '@nestjs/common';
 import {
   AssignVehicleDto,
   VehicleAssignmentsFiltersDto,
 } from './dto/assign-vehicle.dto.js';
-import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 import { VehicleAssignmentsService } from './vehicle-assignments.service.js';
 
 @ApiTags('vehicle-assignments')
@@ -34,12 +33,16 @@ export class VehicleAssignmentsController {
   }
 
   @Get('current/driver/:driverId')
-  async getCurrentDriverAssignment(@Param('driverId') driverId: string) {
+  async getCurrentDriverAssignment(
+    @Param('driverId', new ParseUUIDPipe()) driverId: string,
+  ) {
     return this.vehicleAssignmentsService.getDriverCurrentAssignment(driverId);
   }
 
-  @Get('/current/vehicle/:vehicleId')
-  async getCurrentVehicleAssignment(@Param('vehicleId') vehicleId: string) {
+  @Get('current/vehicle/:vehicleId')
+  async getCurrentVehicleAssignment(
+    @Param('vehicleId', new ParseUUIDPipe()) vehicleId: string,
+  ) {
     return this.vehicleAssignmentsService.getVehicleCurrentAssignment(
       vehicleId,
     );
@@ -53,7 +56,9 @@ export class VehicleAssignmentsController {
   }
 
   @Patch(':id/unassign')
-  async completeAssignment(@Param('id') id: string) {
+  async completeAssignment(
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
     return this.vehicleAssignmentsService.unassignVehicleFromDriver(id);
   }
 }
