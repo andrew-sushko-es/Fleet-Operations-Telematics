@@ -4,20 +4,26 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Not, Repository } from 'typeorm';
 import { VehicleEntity } from './entities/vehicle.entity.js';
-import { Not, Repository } from 'typeorm';
 import {
   CreateVehicleDto,
   ListVehicleQueryDto,
   UpdateVehicleDto,
 } from './dto/vehicle.dto.js';
 import { VehicleStatusEnum } from './models/vehicle.model.js';
+import { ErrorCodes } from '../common/exceptions/error-codes.js';
+import {
+  conflictException,
+  notFoundException,
+} from '../common/exceptions/http-exceptions.js';
 
 @Injectable()
 export class VehiclesService {
   constructor(
     @InjectRepository(VehicleEntity)
     private vehiclesRepository: Repository<VehicleEntity>,
+    private dataSource: DataSource,
   ) {}
 
   private async findItem(id: string) {
@@ -84,13 +90,31 @@ export class VehiclesService {
   }
 
   async deactivateVehicle(id: string) {
-    const vehicle = await this.findItem(id);
-    if (vehicle.status === VehicleStatusEnum.ASSIGNED) {
-      throw new ConflictException('This vehicle is assigned');
-    }
-    vehicle.isActive = false;
+    return this.dataSource.transaction(async (manager) => {
+      const vehicle = await manager.findOne(VehicleEntity, {
+        where: { id },
+        lock: {
+          mode: 'pessimistic_write',
+        },
+      });
 
-    return this.vehiclesRepository.save(vehicle);
+      if (!vehicle) {
+        throw notFoundException(
+          `Vehicle with ID ${id} not found`,
+          ErrorCodes.VEHICLE_NOT_FOUND,
+        );
+      }
+
+      if (vehicle.status === VehicleStatusEnum.ASSIGNED) {
+        throw conflictException(
+          'Vehicle has an active assignment',
+          ErrorCodes.VEHICLE_HAS_ACTIVE_ASSIGNMENT,
+        );
+      }
+
+      vehicle.isActive = false;
+      return manager.save(vehicle);
+    });
   }
 
   async activateVehicle(id: string) {
