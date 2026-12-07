@@ -93,21 +93,6 @@ export class VehicleAssignmentsService extends GenericQueryService {
           model: true,
         },
       },
-      select: {
-        id: true,
-        assignedAt: true,
-        unassignedAt: true,
-        driver: {
-          id: true,
-          fullName: true,
-        },
-        vehicle: {
-          id: true,
-          registrationNumber: true,
-          make: true,
-          model: true,
-        },
-      },
       relations: {
         driver: true,
         vehicle: true,
@@ -125,6 +110,21 @@ export class VehicleAssignmentsService extends GenericQueryService {
           id: driverId,
         },
         unassignedAt: IsNull(),
+      },
+      select: {
+        id: true,
+        assignedAt: true,
+        unassignedAt: true,
+        driver: {
+          id: true,
+          fullName: true,
+        },
+        vehicle: {
+          id: true,
+          registrationNumber: true,
+          make: true,
+          model: true,
+        },
       },
       relations: {
         driver: true,
@@ -147,6 +147,21 @@ export class VehicleAssignmentsService extends GenericQueryService {
           id: vehicleId,
         },
         unassignedAt: IsNull(),
+      },
+      select: {
+        id: true,
+        assignedAt: true,
+        unassignedAt: true,
+        driver: {
+          id: true,
+          fullName: true,
+        },
+        vehicle: {
+          id: true,
+          registrationNumber: true,
+          make: true,
+          model: true,
+        },
       },
       relations: {
         driver: true,
