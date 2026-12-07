@@ -4,19 +4,21 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import { DriverEntity } from './entities/driver.entity.js';
 import {
   CreateDriverDto,
   ListDriverQueryDto,
   UpdateDriverDto,
 } from './dto/driver.dto.js';
+import { VehicleAssignmentEntity } from '../vehicle-assignments/entities/vehicle-assignment.entity.js';
 
 @Injectable()
 export class DriversService {
   constructor(
     @InjectRepository(DriverEntity)
     private driversRepository: Repository<DriverEntity>,
+    private dataSource: DataSource,
   ) {}
 
   async findItem(id: string) {
@@ -84,8 +86,28 @@ export class DriversService {
   }
 
   async deactivateDriver(id: string) {
-    const driver = await this.findItem(id);
-    driver.isActive = false;
-    return this.driversRepository.save(driver);
+    return this.dataSource.transaction(async (manager) => {
+      const driver = await manager.findOne(DriverEntity, {
+        where: { id },
+        lock: {
+          mode: 'pessimistic_write',
+        },
+      });
+
+      if (!driver) {
+        throw new NotFoundException(`Driver with ID ${id} not found`);
+      }
+
+      const assignment = await manager.findOne(VehicleAssignmentEntity, {
+        where: { driver: { id }, unassignedAt: IsNull() },
+      });
+
+      if (assignment) {
+        throw new ConflictException(`Driver has an assignment`);
+      }
+
+      driver.isActive = false;
+      return manager.save(driver);
+    });
   }
 }

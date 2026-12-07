@@ -2,7 +2,6 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
-  NotAcceptableException,
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -45,6 +44,7 @@ export class VehicleAssignmentsService {
       if (!driver.isActive) {
         throw new HttpException('Driver is not active', HttpStatus.BAD_REQUEST);
       }
+
       if (this.isLicenseExpired(driver.licenseExpiresAt)) {
         throw new HttpException(
           'Driver has no valid license',
@@ -83,9 +83,72 @@ export class VehicleAssignmentsService {
       assignment.vehicle = vehicle;
       assignment.unassignedAt = null;
 
-      await manager.save([vehicle, assignment]);
+      try {
+        await manager.save([vehicle, assignment]);
+      } catch (error) {
+        throw new HttpException('Something went wrong', HttpStatus.BAD_REQUEST);
+      }
+
+      return assignment;
     });
   }
 
-  async unassignVehicleFromDriver(id: string) {}
+  async unassignVehicleFromDriver(id: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const assignment = await manager.findOne(VehicleAssignmentEntity, {
+        where: { id },
+        relations: {
+          driver: true,
+          vehicle: true,
+        },
+      });
+
+      if (!assignment) {
+        throw new NotFoundException(`Assignment with ID ${id} not found`);
+      }
+
+      manager.findOne(DriverEntity, {
+        where: { id: assignment.driver.id },
+        lock: {
+          mode: 'pessimistic_write',
+        },
+      });
+
+      const vehicle = await manager.findOne(VehicleEntity, {
+        where: { id: assignment.vehicle.id },
+        lock: {
+          mode: 'pessimistic_write',
+        },
+      });
+
+      if (!vehicle) {
+        throw new NotFoundException(
+          `Vehicle with ID ${assignment.vehicle.id} not found`,
+        );
+      }
+
+      const assignment_for_update = await manager.findOne(
+        VehicleAssignmentEntity,
+        {
+          where: { id },
+          lock: {
+            mode: 'pessimistic_write',
+          },
+          relations: {
+            driver: true,
+            vehicle: true,
+          },
+        },
+      );
+      if (!assignment_for_update) {
+        throw new NotFoundException(`Assignment with ID ${id} not found`);
+      }
+
+      assignment_for_update.unassignedAt = new Date();
+      vehicle.status = VehicleStatusEnum.AVAILABLE;
+
+      manager.save([vehicle, assignment_for_update]);
+      return assignment_for_update;
+    });
+  }
 }

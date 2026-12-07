@@ -11,6 +11,7 @@ import {
   ListVehicleQueryDto,
   UpdateVehicleDto,
 } from './dto/vehicle.dto.js';
+import { VehicleStatusEnum } from './models/vehicle.model.js';
 
 @Injectable()
 export class VehiclesService {
@@ -84,7 +85,11 @@ export class VehiclesService {
 
   async deactivateVehicle(id: string) {
     const vehicle = await this.findItem(id);
+    if (vehicle.status === VehicleStatusEnum.ASSIGNED) {
+      throw new ConflictException('This vehicle is assigned');
+    }
     vehicle.isActive = false;
+
     return this.vehiclesRepository.save(vehicle);
   }
 

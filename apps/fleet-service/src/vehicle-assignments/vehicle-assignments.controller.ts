@@ -18,7 +18,6 @@ export class VehicleAssignmentsController {
     private readonly vehicleAssignmentsService: VehicleAssignmentsService,
   ) {}
   @Post()
-  @HttpCode(204)
   async createVehicleAssignment(@Body() vehicleAssignment: AssignVehicleDto) {
     return this.vehicleAssignmentsService.assignVehicleToDriver(
       vehicleAssignment,
@@ -26,5 +25,7 @@ export class VehicleAssignmentsController {
   }
 
   @Patch(':id/unassign')
-  async completeAssignment(@Param('id') id: string) {}
+  async completeAssignment(@Param('id') id: string) {
+    return this.vehicleAssignmentsService.unassignVehicleFromDriver(id);
+  }
 }
