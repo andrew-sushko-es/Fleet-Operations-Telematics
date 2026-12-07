@@ -12,6 +12,8 @@ import {
   UpdateDriverDto,
 } from './dto/driver.dto.js';
 import { VehicleAssignmentEntity } from '../vehicle-assignments/entities/vehicle-assignment.entity.js';
+import { ErrorCodes } from '../common/exceptions/error-codes.js';
+import { conflictException } from '../common/exceptions/http-exceptions.js';
 
 @Injectable()
 export class DriversService {
@@ -103,7 +105,10 @@ export class DriversService {
       });
 
       if (assignment) {
-        throw new ConflictException(`Driver has an assignment`);
+        throw conflictException(
+          'Driver has an active assignment',
+          ErrorCodes.DRIVER_HAS_ACTIVE_ASSIGNMENT,
+        );
       }
 
       driver.isActive = false;
