@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Not, Repository } from 'typeorm';
 import { VehicleEntity } from './entities/vehicle.entity.js';
@@ -30,7 +26,10 @@ export class VehiclesService {
     const vehicle = await this.vehiclesRepository.findOneBy({ id });
 
     if (!vehicle) {
-      throw new NotFoundException(`Vehicle with ID ${id} not found`);
+      throw notFoundException(
+        `Vehicle with ID ${id} not found`,
+        ErrorCodes.VEHICLE_NOT_FOUND,
+      );
     }
 
     return vehicle;
@@ -63,11 +62,14 @@ export class VehiclesService {
     const isUnique = await this.isRegistrationNumberUnique(
       item.registrationNumber,
     );
+
     if (!isUnique) {
-      throw new ConflictException(
+      throw conflictException(
         'Vehicle with this registration number already exists',
+        ErrorCodes.VEHICLE_REGISTRATION_ALREADY_EXISTS,
       );
     }
+
     const vehicle = new VehicleEntity();
     Object.assign(vehicle, item);
     return this.vehiclesRepository.save(vehicle);
@@ -80,8 +82,9 @@ export class VehiclesService {
       item.registrationNumber &&
       !(await this.isRegistrationNumberUnique(item.registrationNumber, id))
     ) {
-      throw new ConflictException(
+      throw conflictException(
         'Vehicle with this registration number already exists',
+        ErrorCodes.VEHICLE_REGISTRATION_ALREADY_EXISTS,
       );
     }
 
