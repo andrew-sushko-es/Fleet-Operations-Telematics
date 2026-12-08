@@ -60,6 +60,7 @@ The next design task is to review edge cases and translate these requirements in
 - Use separate creation endpoints: `POST /trips` creates a scheduled Trip in `planned`; `POST /trips/immediate` creates a Trip directly in `in_progress`.
 - Use explicit lifecycle command endpoints: `PATCH /trips/:id/start`, `PATCH /trips/:id/complete`, and `PATCH /trips/:id/cancel`. Do not expose arbitrary status changes through a generic update endpoint.
 - Allow `PATCH /trips/:id` to edit only `plannedStartAt`, `origin`, `destination`, and `notes`, and only while the Trip is in `planned`. Once started, these fields are immutable.
+- A Trip can be cancelled only while `planned`; `cancellationReason` is optional, `cancelledAt` is set by the server, and cancelled Trips are terminal and immutable. Cancellation does not change `Vehicle.currentOdometer`.
 
 ## Planned roadmap
 
