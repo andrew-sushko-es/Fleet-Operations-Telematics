@@ -55,6 +55,11 @@ Trip Management requirements agreed so far:
 
 The next design task is to review edge cases and translate these requirements into a concrete entity, database constraints/indexes, and API contract before implementation.
 
+### Trip API decisions
+
+- Use separate creation endpoints: `POST /trips` creates a scheduled Trip in `planned`; `POST /trips/immediate` creates a Trip directly in `in_progress`.
+- Use explicit lifecycle command endpoints: `PATCH /trips/:id/start`, `PATCH /trips/:id/complete`, and `PATCH /trips/:id/cancel`. Do not expose arbitrary status changes through a generic update endpoint.
+
 ## Planned roadmap
 
 The roadmap is a learning direction, not a rigid sequence. Introduce infrastructure and complexity when a real project requirement justifies them.
