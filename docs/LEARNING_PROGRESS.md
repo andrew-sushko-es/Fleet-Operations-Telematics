@@ -49,6 +49,7 @@ Trip Management requirements agreed so far:
 - Starting a Trip requires an active Assignment, active Driver and Vehicle, and Vehicle status `assigned`.
 - Odometer readings are entered manually for now. `Vehicle.currentOdometer` is the source of truth for the latest known mileage; it is nullable because an existing vehicle's mileage may be unknown. A Trip cannot start until the vehicle's odometer has been initialized. Start odometer cannot be below `Vehicle.currentOdometer`; end odometer cannot be below the start odometer. `currentOdometer` is updated only when a Trip is successfully completed.
 - Initializing or correcting a vehicle's known odometer will use a dedicated `PATCH /vehicles/:id/odometer` operation rather than the general vehicle update endpoint.
+- The dedicated odometer update operation may only initialize an unknown value or increase `Vehicle.currentOdometer`; attempts to decrease it return HTTP 409 Conflict. No downward correction exception is supported for now; an audited administrative correction flow can be considered later if required.
 - Actual start, completion, and cancellation timestamps are recorded by the server.
 - Trips include origin and destination text, optional notes, and optional cancellation reason.
 - Trip distance can be derived as end odometer minus start odometer; do not persist a duplicate distance field unless a later requirement justifies it.
