@@ -38,7 +38,21 @@ Learning style: implementation-first. Work in functional increments; explain con
 
 Milestone 02 — Driver & Vehicle Assignment is complete. Concurrency behavior for assign, unassign, and deactivate was reviewed. We chose not to add extra transactions or pessimistic locks to activate/deactivate operations: simple update semantics are sufficient for the current project requirements. Revisit only if a concrete business requirement calls for serialized state transitions.
 
-Milestone 03 starts with business requirements and data modeling before implementation. The initial scope is to model a trip, define its relationship to a vehicle assignment, establish its lifecycle and business invariants, then implement the API incrementally.
+Trip Management requirements agreed so far:
+
+- Support both scheduled trips (created in `planned`) and immediate trips (created directly in `in_progress`).
+- A scheduled trip requires `plannedStartAt`; an immediate trip may omit it. Planned time is informational and does not prevent an early start.
+- A Trip belongs to exactly one VehicleAssignment; Driver and Vehicle are derived through that assignment.
+- One Assignment may have many Trips, including multiple planned Trips, but at most one in-progress Trip at a time.
+- Lifecycle: `planned → in_progress → completed`; `planned → cancelled`. Completed and cancelled are terminal.
+- An Assignment cannot be unassigned while it has a planned or in-progress Trip. Planned Trips must be cancelled and in-progress Trips completed first.
+- Starting a Trip requires an active Assignment, active Driver and Vehicle, and Vehicle status `assigned`.
+- Odometer readings are entered manually for now. Start odometer cannot be below the last recorded end odometer for that Vehicle; end odometer cannot be below the start odometer.
+- Actual start, completion, and cancellation timestamps are recorded by the server.
+- Trips include origin and destination text, optional notes, and optional cancellation reason.
+- Trip distance can be derived as end odometer minus start odometer; do not persist a duplicate distance field unless a later requirement justifies it.
+
+The next design task is to review edge cases and translate these requirements into a concrete entity, database constraints/indexes, and API contract before implementation.
 
 ## Planned roadmap
 
@@ -117,7 +131,7 @@ The roadmap is a learning direction, not a rigid sequence. Introduce infrastruct
 
 ## Next task
 
-Milestone 03 — Trip Management: define the trip business requirements, lifecycle, relationships, and invariants before designing the entity and API.
+Review remaining Trip edge cases, then finalize the Trip Entity, PostgreSQL constraints/indexes, and REST API contract before writing code.
 
 ## Session log
 
@@ -136,4 +150,4 @@ Milestone 03 — Trip Management: define the trip business requirements, lifecyc
 | PostgreSQL unique-constraint mapping | Mapped known `23505` constraint names to domain-specific 409 responses with a safe fallback | Complete |
 | Assignment concurrency review | Reviewed assign/unassign/deactivate interleavings; discussed MVCC; chose simple update semantics for activate/deactivate without extra locks | Complete |
 | Roadmap update | Added Trip, Maintenance, WebSocket, Telematics, messaging, AWS and production engineering milestones | Complete |
-| Trip Management | Began requirements and data-modeling phase | In progress |
+| Trip Management requirements | Agreed on creation modes, lifecycle, assignment relationship, active-trip rules, unassign guard, odometer rules and planned-time semantics | In progress |
