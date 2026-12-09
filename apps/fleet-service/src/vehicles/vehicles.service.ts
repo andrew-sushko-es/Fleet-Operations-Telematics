@@ -129,10 +129,13 @@ export class VehiclesService {
 
   async changeOdometer(id: string, payload: ChangeOdometerDto) {
     const vehicle = await this.findItem(id);
-    if ((vehicle.currentOdometer || 0) > payload.currentOdometer) {
+    if (
+      vehicle.currentOdometer !== null &&
+      vehicle.currentOdometer > payload.currentOdometer
+    ) {
       throw conflictException(
-        'New odometer value should be grater or equal current',
-        ErrorCodes.NEW_ODOMETER_LESS_THEN_OLD,
+        'The new odometer value cannot be lower than the current value',
+        ErrorCodes.ODOMETER_DECREASE_NOT_ALLOWED,
       );
     }
     vehicle.currentOdometer = payload.currentOdometer;
