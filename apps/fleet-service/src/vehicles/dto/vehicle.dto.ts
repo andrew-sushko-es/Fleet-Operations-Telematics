@@ -59,6 +59,7 @@ export class ListVehicleQueryDto {
 export class ChangeOdometerDto {
   @ApiProperty({
     example: 200,
+    required: true,
     minimum: 0,
     maximum: 2_147_483_647,
   })
