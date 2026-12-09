@@ -71,6 +71,7 @@ The next design task is to review edge cases and translate these requirements in
 - Allow `PATCH /trips/:id` to edit only `plannedStartAt`, `origin`, `destination`, and `notes`, and only while the Trip is in `planned`. Once started, these fields are immutable.
 - A Trip can be cancelled only while `planned`; `cancellationReason` is optional, `cancelledAt` is set by the server, and cancelled Trips are terminal and immutable. Cancellation does not change `Vehicle.currentOdometer`.
 - A Trip can be completed only while `in_progress`; `endOdometer` is required and must be greater than or equal to `startOdometer` (equal values are allowed when no distance was travelled). `completedAt` is set by the server. Completing a Trip and updating `Vehicle.currentOdometer` to `endOdometer` happen atomically in one transaction. Completed Trips are immutable and cannot be cancelled.
+- Trip includes both `updatedAt` (maintained on edits/state changes) and a dedicated nullable `cancelledAt` timestamp for recording the actual cancellation time.
 
 ## Planned roadmap
 
