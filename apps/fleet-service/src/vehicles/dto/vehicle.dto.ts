@@ -57,6 +57,7 @@ export class ListVehicleQueryDto {
 }
 
 export class ChangeOdometerDto {
+  @ApiProperty({ example: 200, required: false })
   @IsInt()
   @Type(() => Number)
   @IsNotEmpty()
