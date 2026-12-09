@@ -57,6 +57,16 @@ Trip Management requirements agreed so far:
 
 The next design task is to review edge cases and translate these requirements into a concrete entity, database constraints/indexes, and API contract before implementation.
 
+### Trip database integrity and field constraints
+
+- Enforce Trip lifecycle consistency with a PostgreSQL CHECK constraint: each status must have the corresponding timestamps and odometer readings; planned requires `plannedStartAt`, in_progress requires `startedAt` and `startOdometer`, completed additionally requires `completedAt` and `endOdometer`, and cancelled requires `cancelledAt` while start/completion fields and odometer readings remain NULL.
+- Preserve `plannedStartAt` as the planned schedule after a Trip starts or finishes; it is required for scheduled Trips but may be NULL for immediate Trips.
+- `cancellationReason` is allowed only for cancelled Trips and remains optional.
+- Odometer values are nonnegative integers; `endOdometer >= startOdometer`; equality is allowed.
+- `completedAt >= startedAt`.
+- `origin` and `destination` are required PostgreSQL `VARCHAR(255)` values, trimmed before persistence, and must not be empty after trimming.
+- Add a partial unique index on `assignmentId` for rows where `status = 'in_progress'`, plus an ordinary index on `assignmentId` for assignment trip history. A standalone status index is deferred until query patterns justify it.
+
 ### Trip creation and start validation
 
 - Both scheduled and immediate Trip creation require an existing active Assignment, an active Driver, and an active Vehicle whose status is `assigned`.
