@@ -57,6 +57,13 @@ Trip Management requirements agreed so far:
 
 The next design task is to review edge cases and translate these requirements into a concrete entity, database constraints/indexes, and API contract before implementation.
 
+### Trip creation and start validation
+
+- Both scheduled and immediate Trip creation require an existing active Assignment, an active Driver, and an active Vehicle whose status is `assigned`.
+- Scheduled Trip creation does not require a known odometer and may coexist with another planned Trip; the odometer is checked when the Trip starts.
+- Immediate Trip creation additionally requires no other in-progress Trip for the Assignment, an initialized `Vehicle.currentOdometer`, and `startOdometer >= currentOdometer`. It creates the Trip directly in `in_progress` and records `startedAt` on the server.
+- Starting a scheduled Trip repeats the current eligibility checks, verifies the Trip is still `planned`, verifies no other in-progress Trip exists, and validates the supplied start odometer against the current vehicle odometer.
+
 ### Trip API decisions
 
 - Use separate creation endpoints: `POST /trips` creates a scheduled Trip in `planned`; `POST /trips/immediate` creates a Trip directly in `in_progress`.
