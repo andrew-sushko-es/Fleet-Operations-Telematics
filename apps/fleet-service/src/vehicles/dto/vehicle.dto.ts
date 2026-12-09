@@ -57,10 +57,15 @@ export class ListVehicleQueryDto {
 }
 
 export class ChangeOdometerDto {
-  @ApiProperty({ example: 200, required: false })
+  @ApiProperty({
+    example: 200,
+    minimum: 0,
+    maximum: 2_147_483_647,
+  })
   @IsInt()
   @Type(() => Number)
   @IsNotEmpty()
   @Min(0)
+  @Max(2_147_483_647)
   currentOdometer: number;
 }
