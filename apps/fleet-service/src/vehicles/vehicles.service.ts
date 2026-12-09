@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Not, Repository } from 'typeorm';
 import { VehicleEntity } from './entities/vehicle.entity.js';
 import {
+  ChangeOdometerDto,
   CreateVehicleDto,
   ListVehicleQueryDto,
   UpdateVehicleDto,
@@ -123,6 +124,19 @@ export class VehiclesService {
   async activateVehicle(id: string) {
     const vehicle = await this.findItem(id);
     vehicle.isActive = true;
+    return this.vehiclesRepository.save(vehicle);
+  }
+
+  async changeOdometer(id: string, payload: ChangeOdometerDto) {
+    const vehicle = await this.findItem(id);
+    if ((vehicle.currentOdometer || 0) > payload.currentOdometer) {
+      throw conflictException(
+        'New odometer value should be grater or equal current',
+        ErrorCodes.NEW_ODOMETER_LESS_THEN_OLD,
+      );
+    }
+    vehicle.currentOdometer = payload.currentOdometer;
+
     return this.vehiclesRepository.save(vehicle);
   }
 }

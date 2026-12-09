@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -11,6 +12,10 @@ import {
 } from '../models/vehicle.model.js';
 
 @Entity('vehicles')
+@Check(
+  'OdometerNullGreaterThenZero',
+  '"currentOdometer" IS NULL OR "currentOdometer" >= 0',
+)
 export class VehicleEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -30,6 +35,8 @@ export class VehicleEntity {
     default: VehicleStatusEnum.AVAILABLE,
   })
   status: VehicleStatus;
+  @Column('int', { nullable: true, default: null })
+  currentOdometer: number | null;
   @Column('boolean', { default: true })
   isActive: boolean;
   @CreateDateColumn({ type: 'timestamp with time zone' })

@@ -41,9 +41,7 @@ export class DatabaseExceptionFilter implements ExceptionFilter<QueryFailedError
     response.status(payload.statusCode).json(payload);
   }
 
-  private getResponse(
-    driverError: PostgresDriverError,
-  ): DatabaseErrorResponse {
+  private getResponse(driverError: PostgresDriverError): DatabaseErrorResponse {
     switch (driverError.code) {
       case '23503':
         return {

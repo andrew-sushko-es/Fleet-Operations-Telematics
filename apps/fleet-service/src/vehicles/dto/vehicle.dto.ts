@@ -1,5 +1,5 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsInt,
@@ -54,4 +54,12 @@ export class ListVehicleQueryDto {
   @IsBoolean()
   @TransformToBoolean()
   isActive?: boolean;
+}
+
+export class ChangeOdometerDto {
+  @IsInt()
+  @Type(() => Number)
+  @IsNotEmpty()
+  @Min(0)
+  currentOdometer: number;
 }

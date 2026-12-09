@@ -10,6 +10,7 @@ import {
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
 import { VehiclesService } from './vehicles.service.js';
 import {
+  ChangeOdometerDto,
   CreateVehicleDto,
   ListVehicleQueryDto,
   UpdateVehicleDto,
@@ -52,5 +53,13 @@ export class VehiclesController {
   @Patch(':id/deactivate')
   async deactivateVehicle(@Param('id') id: string) {
     return await this.vehiclesService.deactivateVehicle(id);
+  }
+
+  @Patch(':id/odometer')
+  async changeOdometer(
+    @Param('id') id: string,
+    @Body() updateOdometerValue: ChangeOdometerDto,
+  ) {
+    return await this.vehiclesService.changeOdometer(id, updateOdometerValue);
   }
 }
