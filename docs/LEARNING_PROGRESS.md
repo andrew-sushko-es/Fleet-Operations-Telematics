@@ -157,6 +157,7 @@ The roadmap is a learning direction, not a rigid sequence. Introduce infrastruct
 - WebSocket will complement REST rather than replace it: REST remains for request/response operations and history; WebSocket is for live events and updates.
 - Start with a single NestJS WebSocket Gateway and introduce Redis-based cross-instance broadcasting only when scaling requires it.
 - Concurrent activate/deactivate operations currently use simple update semantics; do not introduce extra locking without a concrete requirement.
+- Manual odometer initialization/increase uses a straightforward read-validate-save flow without an explicit transaction or row lock; because this is a low-frequency administrative operation, last-write-wins under rare concurrent updates is an accepted trade-off. Keep atomic transactions/locking for workflows such as Trip completion where related state changes must remain consistent.
 - The repository is the source of truth for durable learning progress.
 
 ## Next task
