@@ -43,6 +43,7 @@ Trip Management requirements agreed so far:
 - Support both scheduled trips (created in `planned`) and immediate trips (created directly in `in_progress`).
 - A scheduled trip requires `plannedStartAt`; an immediate trip may omit it. Planned time is informational and does not prevent an early start.
 - A Trip belongs to exactly one VehicleAssignment; Driver and Vehicle are derived through that assignment.
+- Trip creation and start workflows lock only the related `VehicleAssignment` row with `pessimistic_write`; they do not lock Driver or Vehicle rows. The Assignment lock serializes Trip creation/start with unassignment and with other Trip starts for the same Assignment. Driver/Vehicle eligibility is checked inside the transaction; existing deactivation guards prevent deactivating a Driver or Vehicle while an active Assignment exists.
 - One Assignment may have many Trips, including multiple planned Trips, but at most one in-progress Trip at a time.
 - Lifecycle: `planned → in_progress → completed`; `planned → cancelled`. Completed and cancelled are terminal.
 - An Assignment cannot be unassigned while it has a planned or in-progress Trip. Planned Trips must be cancelled and in-progress Trips completed first.
