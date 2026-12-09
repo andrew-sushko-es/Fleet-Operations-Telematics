@@ -13,7 +13,7 @@ import {
 
 @Entity('vehicles')
 @Check(
-  'OdometerNullGreaterThenZero',
+  'CHK_vehicles_current_odometer_non_negative',
   '"currentOdometer" IS NULL OR "currentOdometer" >= 0',
 )
 export class VehicleEntity {
